@@ -1,18 +1,21 @@
-import { View, Text, StyleSheet, Dimensions, ScrollView, TouchableOpacity, TouchableHighlightComponent } from 'react-native'
-import React from 'react'
+import { View, Text, StyleSheet, Dimensions, ScrollView, TouchableOpacity, TouchableHighlightComponent, Alert } from 'react-native'
+import React, { useEffect, useState } from 'react'
 import Colors from '@/constants/Colors'
 import Animated, { interpolate, useAnimatedRef, useAnimatedStyle, useScrollViewOffset } from 'react-native-reanimated'
 import { Ionicons } from '@expo/vector-icons'
 import Sizes from '@/constants/Sizes'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { User } from '@supabase/supabase-js'
+import { supabase } from '@/config/supabaseClient'
 
 const { width } = Dimensions.get('window')
 const HDR_HEIGHT = 300
 
 
-const Menu = () => {
-
-    const insets = useSafeAreaInsets();
+function Menu() {
+  const [data, setData] = useState<any[]>([])
+  const [user, setUser] = useState<User | null>(null)
+  const insets = useSafeAreaInsets();
 
 
     const scrollRef = useAnimatedRef<Animated.ScrollView>();
@@ -37,6 +40,44 @@ const Menu = () => {
       ]
       };
     })
+
+  async function getProfile() {
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', user?.id)
+      if (error) {
+        throw error
+      }
+
+      if (data) {
+        setData(data)
+      }
+    } catch (error) {
+      console.log("ERROR: ", error)
+    }
+}
+
+const doLogOut = async () => {
+  const { error } = await supabase.auth.signOut();
+  if (error) {
+    Alert.alert("Error Signing Out User", error.message)
+  }
+}
+
+useEffect(() => {
+  supabase.auth.getUser().then(({ data: { user }}) => {
+    if (user) {
+      setUser(user)
+    } else {
+      Alert.alert("Error Accessing User")
+    }
+  })
+
+  getProfile();
+}, [user?.id])
+  
   
     return (
       <View style={styles.container}>
@@ -45,42 +86,44 @@ const Menu = () => {
           </Animated.View>
           
             <View style={styles.menuList}>
-
-                <View style={[styles.headerContainer, {left: insets.left,}]}>
+                  <View style={[styles.headerContainer, {left: insets.left,}]}>
                     <Text style={[styles.headerTextStyle]}>Привет</Text>
-                    <Text style={[styles.headerTextStyle]}>Виктор</Text>
-                </View>
+                    {data.map((value, key) => (
+                    <Text key={key} style={[styles.headerTextStyle]}>{value.full_name}</Text>
+                    ))} 
+                  </View>
+                
 
 
                 <Text style={[styles.highlightTextStyle, styles.fieldName]}>Профиль</Text>
 
-                <TouchableOpacity style={styles.buttons} onPress={() => null}>
+                {/* <TouchableOpacity style={styles.buttons} onPress={() => null}>
                     <View style={styles.field}>
                         <Text style={styles.textStyle}>Имя</Text>
                         <Ionicons name='chevron-forward' size={Sizes.icon_size} color={Colors.white}/>
                     </View>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
 
-                <TouchableOpacity style={styles.buttons} onPress={() => null}>
+                {/* <TouchableOpacity style={styles.buttons} onPress={() => null}>
                     <View style={styles.field}>
                         <Text style={styles.textStyle}>Логин</Text>
                         <Ionicons name='chevron-forward' size={Sizes.icon_size} color={Colors.white}/>
                     </View>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
 
-                <TouchableOpacity style={styles.buttons} onPress={() => null}>
+                <TouchableOpacity style={styles.buttons} onPress={doLogOut}>
                     <View style={styles.field}>
-                        <Text style={styles.textStyle}>Друзья</Text>
+                        <Text style={styles.textStyle}>Выйти из аккаунта</Text>
                         <Ionicons name='chevron-forward' size={Sizes.icon_size} color={Colors.white}/>
                     </View>
                 </TouchableOpacity>
 
-                <TouchableOpacity style={styles.buttons} onPress={() => null}>
+                {/* <TouchableOpacity style={styles.buttons} onPress={() => null}>
                     <View style={styles.field}>
                         <Text style={styles.textStyle}>Дата рождения</Text>
                         <Ionicons name='chevron-forward' size={Sizes.icon_size} color={Colors.white}/>
                     </View>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
 
                 {/* <View style={styles.lineDecoration}></View>
 

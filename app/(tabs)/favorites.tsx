@@ -5,20 +5,24 @@ import Animated, { interpolate, useAnimatedRef, useAnimatedStyle, useScrollViewO
 import { Ionicons } from '@expo/vector-icons'
 import Sizes from '@/constants/Sizes'
 import { supabase } from '@/config/supabaseClient'
-import { Link } from 'expo-router'
+import { Link, useLocalSearchParams } from 'expo-router'
+import { User } from '@supabase/supabase-js'
 
 const { width } = Dimensions.get('window')
 const HDR_HEIGHT = 300
 
 const Favorites = () => {
+  const [user, setUser] = useState<User | null>(null)
 
   const [favoritesResults, setFavoritesResults] = useState<any[]>([]);
+
 
   const deleteFav = async (value:any) => {
       try{
         const { data, error } = await supabase
         .from('favorites')
         .delete()
+        .eq('user_id', user?.id)
         .eq('id', value.id)
         } catch(error){
           console.log(error)
@@ -27,11 +31,19 @@ const Favorites = () => {
 
 
   useEffect(() => {
+
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) {
+        setUser(user)
+      }
+    })
+
     const fetchFavorites = async () => {
       try {
         const { data, error } = await supabase
           .from('favorites')
           .select()
+          .eq('user_id', user?.id)
           if (data) {
             setFavoritesResults(data);
           }
@@ -47,7 +59,7 @@ const Favorites = () => {
       }
     }, 1);
     return () => clearTimeout(timer); 
-  }, [favoritesResults]);
+  }, [user?.id, favoritesResults]);
 
 
 

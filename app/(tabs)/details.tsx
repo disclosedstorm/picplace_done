@@ -6,6 +6,7 @@ import Colors from '@/constants/Colors';
 import { Ionicons } from '@expo/vector-icons';
 import Sizes from '@/constants/Sizes';
 import { supabase } from '@/config/supabaseClient'
+import { User } from '@supabase/supabase-js'
 
 const { width } = Dimensions.get('window')
 const HDR_HEIGHT = 300
@@ -14,11 +15,11 @@ const DetailedPage = () => {
 
   const place = useLocalSearchParams();
 
+  const [user, setUser] = useState<User | null>(null)
+
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const scrollOffset = useScrollViewOffset(scrollRef);
   const [liked, setLiked] = useState(false);
-  // console.log('Place: ', place.status)
-  console.log('loked: ', liked)
 
 
   useEffect(() => {
@@ -27,9 +28,9 @@ const DetailedPage = () => {
         const { data, error } = await supabase
           .from('favorites')
           .select()
-          .eq('id', place.id);
+          .eq('id', place.id)
+          .eq('user_id', user?.id)
 
-          console.log(data)
         if (data && data.length > 0) {
           setLiked(true);
         } else {
@@ -40,8 +41,14 @@ const DetailedPage = () => {
       }
     };
 
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) {
+        setUser(user)
+      }
+    })
+
     fetchFavorites();
-  }, [liked]);
+  }, [user?.id]);
 
 
   const imageAnimatedStyle = useAnimatedStyle(() => {
@@ -73,12 +80,10 @@ const DetailedPage = () => {
         id: place.id,
         name: place.name,
         address: place.address,
+        user_id: user?.id,
         description: place.description,
         image: place.image
       })
-      // .eq('id', place.id)
-
-      // console.log(data)
       } catch(error){
         console.log(error)
       } 
@@ -87,28 +92,11 @@ const DetailedPage = () => {
         const { data, error } = await supabase
         .from('favorites')
         .delete()
+        .eq('user_id', user?.id)
         .eq('id', place.id)
         } catch(error){
           console.log(error)
     }
-
-    // const favorites = async () => {
-    //   try {
-    //     const { data, error } = await supabase
-    //     .from('favorites')
-    //     .select()
-    //     .eq('id', place.id)
-    //     console.log(data)
-    //     if (data && data.length > 0) {
-    //       setLiked(true)
-    //     }
-        
-
-    //   } catch (error) {
-    //     console.log(error)
-    //   }
-    // }
-    // favorites();
 }}
 
   return (

@@ -5,6 +5,9 @@ import MenuHeader from '@/Components/MenuHeader'
 import { Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Sizes from '@/constants/Sizes';
+import { useState } from 'react';
+import { Session } from '@supabase/supabase-js'
+import { useFonts } from 'expo-font';
 
 
 
@@ -14,11 +17,22 @@ export const unstable_settings = {
 
 export default function RootLayoutNav() {
 
-  const navigation = useNavigation();
+  // const navigation = useNavigation();
 
   return (
       <Stack>
+
+        <Stack.Screen name="(tabs)/login" options={{
+          headerShown: false,
+          headerTransparent: true,
+        }} />
+
         <Stack.Screen name="(tabs)/index" options={{
+          headerShown: false,
+          headerTransparent: true,
+        }} />
+
+        <Stack.Screen name="(tabs)/map" options={{
           header: () => <HomeHeader />,
           headerTransparent: true,
         }} />
